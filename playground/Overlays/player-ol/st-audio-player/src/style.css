@@ -252,17 +252,17 @@ body {
 	text-shadow: 0 0 6px rgba(44, 255, 5, 0.5);
 }
 
-.path_row:hover .path_real,
+.path_row.hover_reveal:hover .path_real,
 .path_row.is_revealed .path_real {
 	display: inline;
 }
 
-.path_row:hover .path_masked,
+.path_row.hover_reveal:hover .path_masked,
 .path_row.is_revealed .path_masked {
 	display: none;
 }
 
-.path_row:hover .path_char,
+.path_row.hover_reveal:hover .path_char,
 .path_row.is_revealed .path_char {
 	animation: path_char_in 0.3s ease both;
 	animation-delay: var(--d, 0ms);
@@ -479,15 +479,83 @@ body {
 	box-shadow: 0 0 14px var(--neon-red);
 }
 
+.ctrl_playlist {
+	color: var(--neon-blue);
+	border-color: var(--neon-blue);
+	background: rgba(3, 233, 244, 0.12);
+	box-shadow: 0 0 8px rgba(3, 233, 244, 0.35);
+}
+
+.ctrl_playlist:hover {
+	background: var(--neon-blue);
+	color: #000;
+	box-shadow: 0 0 14px var(--neon-blue);
+}
+
+.ctrl_playlist.playlist_open {
+	color: var(--cyber-yellow);
+	border-color: var(--cyber-yellow);
+	background: rgba(252, 238, 55, 0.12);
+	box-shadow: 0 0 10px rgba(252, 238, 55, 0.5);
+}
+
+/* ── Playlist collapse wrapper (same grid-rows trick as tree_children) ── */
+.playlist_collapse {
+	display: grid;
+	grid-template-rows: 1fr;
+	opacity: 1;
+	transition: grid-template-rows 0.35s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.25s ease;
+}
+
+.playlist_collapse:not(.open) {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+
+.playlist_collapse_inner {
+	overflow: hidden;
+	min-height: 0;
+}
+
 .volume_wrap {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 }
 
-.volume_icon {
+.volume_icon_btn {
+	flex: 0 0 auto;
+	padding: 2px 4px;
+	border: none;
+	background: transparent;
 	font-size: 0.9rem;
+	cursor: pointer;
 	filter: drop-shadow(0 0 4px var(--neon-blue));
+	transition: all 0.25s ease;
+}
+
+.volume_icon_btn:hover {
+	transform: scale(1.15);
+}
+
+.volume_icon_btn.muted {
+	filter: grayscale(1) drop-shadow(0 0 4px var(--neon-red));
+}
+
+.volume_slider.is_muted {
+	opacity: 0.35;
+	filter: grayscale(1);
+	border-color: #555;
+}
+
+.volume_slider.is_muted::-webkit-slider-thumb {
+	background: #777;
+	box-shadow: none;
+}
+
+.volume_slider.is_muted::-moz-range-thumb {
+	background: #777;
+	box-shadow: none;
 }
 
 .volume_slider {
@@ -1096,11 +1164,43 @@ body {
 .title_config_container {
 	display: flex;
 	flex-direction: row;
+	align-items: center;
+	gap: 10px;
 	padding-bottom: 16px;
 }
 
 .title_config_container label {
 	white-space: nowrap;
+}
+
+.cfg_label {
+	flex: 0 0 auto;
+	min-width: 120px;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: #bbb;
+}
+
+.pref_label {
+	flex: 0 0 auto;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: var(--neon-green);
+	text-shadow: 0 0 6px rgba(44, 255, 5, 0.4);
+}
+
+.pref_checkbox {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	margin: 0;
+	accent-color: var(--neon-pink);
+	cursor: pointer;
 }
 
 input {
@@ -1117,7 +1217,6 @@ input {
 	width: auto;
 	min-width: 0;
 	max-width: 100%;
-	margin-top: 5px;
 }
 
 /* ── Keyframe Animations ── */

@@ -294,6 +294,9 @@ export function App() {
 	const [displayTime, setDisplayTime] = useState(0);
 	const [scrubbing, setScrubbing] = useState(false);
 	const [pathRevealed, setPathRevealed] = useState(false);
+	const [playlistOpen, setPlaylistOpen] = useState(true);
+	const [isMuted, setIsMuted] = useState(false);
+	const [pathHoverReveal, setPathHoverReveal] = useState(false);
 
 	// ── Config panel / folder browser state ──
 	const [isExpanded, setIsExpanded] = useState(false);
@@ -640,8 +643,19 @@ export function App() {
 	const setVolume = (value: number) => {
 		const a = audioRef.current;
 		const clamped = Math.min(1, Math.max(0, value));
-		if (a) a.volume = clamped;
+		if (a) {
+			a.volume = clamped;
+			a.muted = false;
+		}
+		setIsMuted(false);
 		commitState(prev => ({ ...prev, volume: clamped }));
+	};
+
+	const toggleMute = () => {
+		const next = !isMuted;
+		const a = audioRef.current;
+		if (a) a.muted = next;
+		setIsMuted(next);
 	};
 
 	// ── Seek bar ──
@@ -843,8 +857,8 @@ export function App() {
 			<div class="now_playing">
 				<div class="track_name_display ${currentTrack ? 'has_track' : ''}">${trackName}</div>
 
-				<!-- File path with privacy mask (hover or eye toggle to reveal) -->
-				<div class="path_row ${pathRevealed ? 'is_revealed' : ''}">
+				<!-- File path with privacy mask (eye toggle, or hover when enabled in config) -->
+				<div class="path_row ${pathRevealed ? 'is_revealed' : ''} ${pathHoverReveal ? 'hover_reveal' : ''}">
 					<button
 						class="path_eye_btn ${pathRevealed ? 'revealed' : ''}"
 						onClick=${() => setPathRevealed(v => !v)}
@@ -905,10 +919,23 @@ export function App() {
 						${isPlaying ? '❚❚' : '▶'}
 					</button>
 					<button class="ctrl_btn ctrl_stop" onClick=${stop} title="Stop">■</button>
+					<button
+						class="ctrl_btn ctrl_playlist ${playlistOpen ? 'playlist_open' : ''}"
+						onClick=${() => setPlaylistOpen(v => !v)}
+						title="${playlistOpen ? 'Hide Playlist' : 'Show Playlist'}"
+					>
+						☰
+					</button>
 					<div class="volume_wrap">
-						<span class="volume_icon">🔊</span>
+						<button
+							class="volume_icon_btn ${isMuted ? 'muted' : ''}"
+							onClick=${toggleMute}
+							title="${isMuted ? 'Unmute' : 'Mute'}"
+						>
+							${isMuted ? '🔇' : volume <= 0 ? '🔈' : '🔊'}
+						</button>
 						<input
-							class="volume_slider"
+							class="volume_slider ${isMuted ? 'is_muted' : ''}"
 							type="range"
 							min="0"
 							max="1"
@@ -941,8 +968,10 @@ export function App() {
 					`
 				: ''}
 
-			<!-- Playlist tree -->
-			<div class="playlist_panel">
+			<!-- Playlist tree (collapsible via transport toggle) -->
+			<div class="playlist_collapse ${playlistOpen ? 'open' : ''}">
+				<div class="playlist_collapse_inner">
+				<div class="playlist_panel">
 				<div class="playlist_header">
 					<span class="playlist_title">PLAYLIST_TREE</span>
 					<span class="playlist_meta">
@@ -966,6 +995,8 @@ export function App() {
 											onPlayFile=${playFile}
 										/>
 									`)}
+				</div>
+				</div>
 				</div>
 			</div>
 
@@ -1075,8 +1106,20 @@ export function App() {
 					${browseError ? html`<div class="tree_empty tree_error">⚠ ${browseError}</div>` : ''}
 				</div>
 
+				<!-- Display Preferences -->
+				<div class="title_config_container pref_container">
+					<label class="pref_label" for="path-hover-toggle">SHOW PATH ON HOVER:</label>
+					<input
+						id="path-hover-toggle"
+						class="pref_checkbox"
+						type="checkbox"
+						checked=${pathHoverReveal}
+						onChange=${(e: Event) => setPathHoverReveal((e.target as HTMLInputElement).checked)}
+					/>
+				</div>
+
 				<div class="title_config_container">
-					<label>Overlay Title:</label><br/>
+					<label class="cfg_label">Overlay Title:</label>
 					<input
 						class="title_input"
 						type="text"
@@ -1085,7 +1128,7 @@ export function App() {
 					/>
 				</div>
 				<div class="title_config_container">
-					<label>Music Credits:</label><br/>
+					<label class="cfg_label">Music Credits:</label>
 					<input
 						class="title_input"
 						type="text"
@@ -1094,7 +1137,6 @@ export function App() {
 						onInput=${(e: Event) => updateCreditsText((e.target as HTMLInputElement).value)}
 					/>
 				</div>
-				<br/>
 			</div>
 		</div>
 	`;
