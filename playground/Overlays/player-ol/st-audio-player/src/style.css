@@ -756,6 +756,17 @@ body {
 	color: var(--cyber-yellow);
 }
 
+/* Directory chain containing the playing track */
+.tree_dir_row.is_track_ancestor {
+	color: var(--neon-fuchsia);
+	text-shadow: 0 0 8px rgba(254, 65, 100, 0.55);
+}
+
+.tree_dir_row.is_track_ancestor .tree_icon,
+.tree_dir_row.is_track_ancestor .tree_chevron {
+	color: var(--neon-fuchsia);
+}
+
 .tree_file_row.is_current {
 	color: var(--neon-green);
 	background: rgba(44, 255, 5, 0.1);

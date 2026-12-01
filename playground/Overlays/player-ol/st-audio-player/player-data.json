@@ -1,10 +1,10 @@
 {
   "title": "Music",
   "rootPath": "C:\\Users\\qibOdip\\Music",
-  "currentTrack": "C:\\Users\\qibOdip\\Music\\StreamBeats\\Synthwave\\2. Lone Wolf\\20. Ronin Desync.wav",
-  "isPlaying": true,
+  "currentTrack": "C:\\Users\\qibOdip\\Music\\StreamBeats\\Synthwave\\5. Sunset\\1. Zig the Zag.wav",
+  "isPlaying": false,
   "volume": 0.82,
   "loop": false,
-  "currentTime": 0,
-  "duration": 132.519659
+  "currentTime": 3.008639,
+  "duration": 126.25
 }
