@@ -589,6 +589,7 @@ export function App() {
 
 	// ── Playback controls ──
 	const allFiles = media ? flattenFiles(media.tree) : [];
+	const currentTrackIndex = allFiles.findIndex(file => file.path === currentTrack);
 
 	const playFile = (path: string) => {
 		const a = audioRef.current;
@@ -607,6 +608,17 @@ export function App() {
 			currentTime: 0,
 			duration: 0,
 		}));
+	};
+
+	const playPreviousTrack = () => {
+		const previousTrack = allFiles[currentTrackIndex - 1];
+		if (previousTrack) playFile(previousTrack.path);
+	};
+
+	const playNextTrack = () => {
+		const nextIndex = currentTrackIndex < 0 ? 0 : currentTrackIndex + 1;
+		const nextTrack = allFiles[nextIndex];
+		if (nextTrack) playFile(nextTrack.path);
 	};
 
 	const togglePlay = () => {
@@ -957,6 +969,24 @@ export function App() {
 						title="${isPlaying ? 'Pause' : 'Play'}"
 					>
 						${isPlaying ? '❚❚' : '▶'}
+					</button>
+					<button
+						class="ctrl_btn"
+						onClick=${playPreviousTrack}
+						disabled=${currentTrackIndex <= 0}
+						title="Previous track"
+						aria-label="Previous track"
+					>
+						⏮
+					</button>
+					<button
+						class="ctrl_btn"
+						onClick=${playNextTrack}
+						disabled=${allFiles.length === 0 || currentTrackIndex >= allFiles.length - 1}
+						title="Next track"
+						aria-label="Next track"
+					>
+						⏭
 					</button>
 					<button class="ctrl_btn ctrl_stop" onClick=${stop} title="Stop">■</button>
 					<button
