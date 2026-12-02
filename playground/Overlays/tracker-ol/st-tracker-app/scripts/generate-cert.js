@@ -79,7 +79,7 @@ try {
 	console.log(` - Cert: ${certPath}`);
 	console.log('\nYou can now access the tracker over HTTPS:');
 	for (const ip of ipList) {
-		console.log(` ➜  https://${ip}:5173/`);
+		console.log(` ➜  https://${ip}:17634/`);
 	}
 } catch (err) {
 	console.error('Failed to generate certificates:', err);

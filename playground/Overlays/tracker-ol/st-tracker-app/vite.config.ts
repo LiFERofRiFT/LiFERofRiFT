@@ -7,6 +7,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const certPath = fileURLToPath(new URL('./certs/cert.pem', import.meta.url));
 const keyPath = fileURLToPath(new URL('./certs/key.pem', import.meta.url));
+const HTTP_PORT = 17633;
+const HTTPS_PORT = 17634;
 
 const httpsConfig =
 	fs.existsSync(certPath) && fs.existsSync(keyPath)
@@ -131,7 +133,7 @@ function trackerSyncPlugin(): Plugin {
 		configureServer(server) {
 			server.middlewares.use(middleware);
 
-			// Companion HTTPS server on port 5174 for network/vEthernet while keeping port 5173 plain HTTP for local overlays
+			// Keep local overlays on HTTP and use a separate HTTPS port for network access.
 			if (httpsConfig) {
 				const httpsServer = https.createServer(httpsConfig, (req, res) => {
 					server.middlewares(req, res);
@@ -141,14 +143,13 @@ function trackerSyncPlugin(): Plugin {
 					server.httpServer?.emit('upgrade', req, socket, head);
 				});
 
-				const HTTPS_PORT = 5174;
 				httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
 					// eslint-disable-next-line no-console
-					console.log(`\n  🔓 HTTP  (Local Overlay):     http://localhost:5173/`);
+					console.log(`\n  🔓 HTTP  (Local Overlay):     http://localhost:${HTTP_PORT}/`);
 					// eslint-disable-next-line no-console
-					console.log(`  🔒 HTTPS (Network / Wi-Fi):   https://192.168.1.4:${HTTPS_PORT}/`);
+					console.log(`  🔒 HTTPS (Network / Wi-Fi):   https://<device-ip>:${HTTPS_PORT}/`);
 					// eslint-disable-next-line no-console
-					console.log(`  🔒 HTTPS (vEthernet Hyper-V): https://172.27.48.1:${HTTPS_PORT}/\n`);
+					console.log(`  🔒 HTTPS (vEthernet Hyper-V): https://<vEthernet-ip>:${HTTPS_PORT}/\n`);
 				});
 
 				server.httpServer?.on('close', () => {
@@ -168,12 +169,11 @@ function trackerSyncPlugin(): Plugin {
 					server.httpServer?.emit('upgrade', req, socket, head);
 				});
 
-				const HTTPS_PORT = 5174;
 				httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
 					// eslint-disable-next-line no-console
-					console.log(`\n  🔓 HTTP  (Local Preview):     http://localhost:5173/`);
+					console.log(`\n  🔓 HTTP  (Local Preview):     http://localhost:${HTTP_PORT}/`);
 					// eslint-disable-next-line no-console
-					console.log(`  🔒 HTTPS (Network Preview):    https://192.168.1.4:${HTTPS_PORT}/\n`);
+					console.log(`  🔒 HTTPS (Network Preview):    https://<device-ip>:${HTTPS_PORT}/\n`);
 				});
 
 				server.httpServer?.on('close', () => {
@@ -188,13 +188,15 @@ function trackerSyncPlugin(): Plugin {
 export default defineConfig({
 	server: {
 		host: '0.0.0.0',
-		port: 5173,
+		port: HTTP_PORT,
+		strictPort: true,
 		// Primary server remains plain HTTP so local OBS / desktop overlays on localhost work without certificate blocks
 		https: undefined,
 	},
 	preview: {
 		host: '0.0.0.0',
-		port: 5173,
+		port: HTTP_PORT,
+		strictPort: true,
 		https: undefined,
 	},
 	plugins: [

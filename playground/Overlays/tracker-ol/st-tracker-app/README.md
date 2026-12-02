@@ -13,7 +13,7 @@
 1st step is always check package.json script section to see available scripts for the project
 - In this project you have to run `npm run gen:cert` to generate certificates for your local network based certificates for https on IP address access(may be run your tracker on mobile)
 
-- If you are developing `npm run dev` - Starts a dev server at [http://localhost:5173/](http://localhost:5173/)
+- If you are developing `npm run dev` - Starts the tracker at [http://localhost:17633/](http://localhost:17633/) (HTTPS network companion: port 17634 when certificates are present)
 
  Or
 - First run `npm run build` - Builds for production, emitting to `dist/`. Prerenders app to static HTML.
@@ -33,7 +33,7 @@
 
 ### Architecture for Shared Cross-Browser & Cross-Device State
 
-To share global state across different browsers (Chrome, Edge, Firefox) on the same machine and across other devices on the local network (`0.0.0.0:5173`):
+To share global state across different browsers (Chrome, Edge, Firefox) on the same machine and across other devices on the local network (`0.0.0.0:17633`):
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -55,7 +55,7 @@ To share global state across different browsers (Chrome, Edge, Firefox) on the s
 #### Multi-Tier Synchronization Engine:
 
 1. **Server-Sent Events (SSE) & Server Persistence (`0.0.0.0`)**:
-   - `vite.config.ts` runs on `0.0.0.0:5173` and exposes `/api/tracker/events` and `/api/tracker`.
+   - `vite.config.ts` runs on `0.0.0.0:17633` and exposes `/api/tracker/events` and `/api/tracker`.
    - Bypasses browser profile sandboxing: Chrome, Firefox, Edge, OBS Studio CEF, and phones/tablets on the local network all connect to the same global SSE feed.
    - Global state is persisted to `tracker-data.json` across server restarts.
 2. **Client-Side Offline Engine (`localStorage` + `BroadcastChannel`)**:
@@ -90,20 +90,20 @@ The implementation is located in [vite.config.ts](file:///D:/Dev/Projects/Orca_W
 
 ### Network Endpoints & Ports
 
-- **`http://localhost:5173` (Plain HTTP)**:
+- **`http://localhost:17633` (Plain HTTP)**:
   - Kept as **plain HTTP** with no SSL/HTTPS.
   - Specifically designed for local streaming/gaming overlay software (OBS Studio Browser Source, CEF overlays) to prevent certificate rejections or blank screens.
-- **`https://192.168.1.4:5174` (HTTPS over LAN / Wi-Fi)**:
+- **`https://<device-ip>:17634` (HTTPS over LAN / Wi-Fi)**:
   - Companion HTTPS server utilizing the self-signed certificate with SAN.
   - Used for mobile devices (smartphones, tablets) requiring secure contexts.
-- **`https://172.27.48.1:5174` (HTTPS over vEthernet Hyper-V)**:
+- **`https://<vEthernet-ip>:17634` (HTTPS over vEthernet Hyper-V)**:
   - Accessible from virtual machines, WSL2, or Hyper-V network adapters.
 
 ### Firewall Configuration (Allow Inbound Ports)
 
 Run once in PowerShell as Administrator:
 ```powershell
-New-NetFirewallRule -DisplayName "Vite Dev Server (Port 5173-5174)" -Direction Inbound -LocalPort 5173,5174 -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "Vite Overlay Apps" -Direction Inbound -LocalPort 17631,17632,17633,17634 -Protocol TCP -Action Allow
 ```
 *(Ensure Wi-Fi connection in Windows Settings is set to **Private network**).*
 
