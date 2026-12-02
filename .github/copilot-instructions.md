@@ -76,5 +76,5 @@ The primary server intentionally uses plain HTTP on port `5173` for OBS and othe
 
 ## Browser automation
 
-- `.vscode/mcp.json` configures the Playwright MCP server for VS Code-compatible MCP clients. It uses `npx` and requires Node.js 20 or newer.
+- `.vscode/mcp.json` configures the Playwright MCP server for VS Code-compatible MCP clients; `.mcp.json` provides the equivalent configuration for Copilot CLI. Both use `npx` and require Node.js 20 or newer.
 - In Orca sessions, use Orca's embedded browser through the installed `orca-cli` skill (`orca tab`, `orca goto`, `orca snapshot`, and related commands) rather than starting a duplicate browser through MCP.

@@ -45,7 +45,7 @@ body {
 	position: relative;
 	isolation: isolate;
 	border: 1.5px solid transparent;
-	border-radius: 8px;
+	border-radius: 12px;
 	background:
 		linear-gradient(var(--bg-color), var(--bg-color)) padding-box,
 		conic-gradient(
@@ -453,6 +453,15 @@ body {
 	box-shadow: 0 0 14px var(--neon-pink);
 }
 
+.ctrl_btn:disabled,
+.ctrl_btn:disabled:hover {
+	cursor: not-allowed;
+	opacity: 0.35;
+	background: rgba(255, 0, 255, 0.12);
+	color: var(--neon-pink);
+	box-shadow: none;
+}
+
 .ctrl_play.is_playing {
 	color: var(--neon-green);
 	border-color: var(--neon-green);
@@ -754,6 +763,17 @@ body {
 
 .tree_dir_row:hover {
 	color: var(--cyber-yellow);
+}
+
+/* Directory chain containing the playing track */
+.tree_dir_row.is_track_ancestor {
+	color: var(--neon-fuchsia);
+	text-shadow: 0 0 8px rgba(254, 65, 100, 0.55);
+}
+
+.tree_dir_row.is_track_ancestor .tree_icon,
+.tree_dir_row.is_track_ancestor .tree_chevron {
+	color: var(--neon-fuchsia);
 }
 
 .tree_file_row.is_current {

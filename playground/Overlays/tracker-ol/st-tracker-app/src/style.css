@@ -45,7 +45,7 @@ body {
 	position: relative;
 	isolation: isolate;
 	border: 1.5px solid transparent;
-	border-radius: 8px;
+	border-radius: 12px;
 	background:
 		linear-gradient(var(--bg-color), var(--bg-color)) padding-box,
 		conic-gradient(

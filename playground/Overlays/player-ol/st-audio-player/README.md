@@ -8,8 +8,8 @@
 
 ## Getting Started
 
--   `npm run dev` - Starts a dev server at http://localhost:5173/
+-   `npm run dev` - Starts the audio player at http://localhost:17631/ (HTTPS network companion: port 17632 when certificates are present)
 
 -   `npm run build` - Builds for production, emitting to `dist/`. Prerenders app to static HTML
 
--   `npm run preview` - Starts a server at http://localhost:4173/ to test production build locally
+-   `npm run preview` - Previews the production build at http://localhost:17631/ (HTTPS network companion: port 17632 when certificates are present)

@@ -227,13 +227,17 @@ function TreeItem(props: {
 	const isDir = node.type === 'dir';
 	const expanded = isDir && expandedDirs.has(node.path);
 	const isCurrent = !isDir && node.path === currentTrack;
+	const isTrackAncestor =
+		isDir &&
+		!!currentTrack &&
+		(currentTrack.startsWith(node.path + '\\') || currentTrack.startsWith(node.path + '/'));
 	const fileCount = isDir && node.children ? countFiles(node.children) : 0;
 
 	if (isDir) {
 		return html`
 			<div class="tree_node" style="--depth: ${depth}">
 				<div
-					class="tree_row tree_dir_row ${expanded ? 'is_open' : ''}"
+					class="tree_row tree_dir_row ${expanded ? 'is_open' : ''} ${isTrackAncestor ? 'is_track_ancestor' : ''}"
 					onClick=${() => toggleDir(node.path)}
 				>
 					<span class="tree_chevron">▶</span>
@@ -310,6 +314,8 @@ export function App() {
 	const audioRef = useRef<HTMLAudioElement | null>(null);
 	const seekBarRef = useRef<HTMLDivElement | null>(null);
 	const scannedOnceRef = useRef(false);
+	const prevTrackRef = useRef<string | null>(null);
+	const playlistTreeRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		isLinkedRef.current = isLinked;
@@ -583,6 +589,7 @@ export function App() {
 
 	// ── Playback controls ──
 	const allFiles = media ? flattenFiles(media.tree) : [];
+	const currentTrackIndex = allFiles.findIndex(file => file.path === currentTrack);
 
 	const playFile = (path: string) => {
 		const a = audioRef.current;
@@ -601,6 +608,17 @@ export function App() {
 			currentTime: 0,
 			duration: 0,
 		}));
+	};
+
+	const playPreviousTrack = () => {
+		const previousTrack = allFiles[currentTrackIndex - 1];
+		if (previousTrack) playFile(previousTrack.path);
+	};
+
+	const playNextTrack = () => {
+		const nextIndex = currentTrackIndex < 0 ? 0 : currentTrackIndex + 1;
+		const nextTrack = allFiles[nextIndex];
+		if (nextTrack) playFile(nextTrack.path);
 	};
 
 	const togglePlay = () => {
@@ -830,6 +848,40 @@ export function App() {
 		});
 	};
 
+	// Keep the tree focused on the playing track: expand the current track's
+	// ancestor folders, collapse the previous track's (shared ancestors stay
+	// open, as do folders the user expanded manually), and smoothly scroll the
+	// playing row into view. Never collapses the playlist panel itself.
+	useEffect(() => {
+		const prevTrack = prevTrackRef.current;
+		prevTrackRef.current = currentTrack;
+		if (!media || !currentTrack) return;
+
+		const nextAncestors = ancestorDirPaths(media.tree, currentTrack);
+		const prevAncestors = prevTrack ? ancestorDirPaths(media.tree, prevTrack) : new Set<string>();
+
+		setExpandedDirs(prev => {
+			const next = new Set(prev);
+			for (const p of prevAncestors) {
+				if (!nextAncestors.has(p)) next.delete(p);
+			}
+			for (const p of nextAncestors) {
+				next.add(p);
+			}
+			return next;
+		});
+
+		if (!playlistOpen) return;
+		// Wait for the collapse/expand grid animation (~0.35s) to settle, then
+		// smooth-scroll the current track row into the visible area.
+		const timer = window.setTimeout(() => {
+			playlistTreeRef.current
+				?.querySelector('.tree_file_row.is_current')
+				?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		}, 400);
+		return () => window.clearTimeout(timer);
+	}, [currentTrack, media, playlistOpen]);
+
 	const totalTracks = media ? countFiles(media.tree) : 0;
 
 	return html`
@@ -918,6 +970,24 @@ export function App() {
 					>
 						${isPlaying ? '❚❚' : '▶'}
 					</button>
+					<button
+						class="ctrl_btn"
+						onClick=${playPreviousTrack}
+						disabled=${currentTrackIndex <= 0}
+						title="Previous track"
+						aria-label="Previous track"
+					>
+						⏮
+					</button>
+					<button
+						class="ctrl_btn"
+						onClick=${playNextTrack}
+						disabled=${allFiles.length === 0 || currentTrackIndex >= allFiles.length - 1}
+						title="Next track"
+						aria-label="Next track"
+					>
+						⏭
+					</button>
 					<button class="ctrl_btn ctrl_stop" onClick=${stop} title="Stop">■</button>
 					<button
 						class="ctrl_btn ctrl_playlist ${playlistOpen ? 'playlist_open' : ''}"
@@ -978,7 +1048,7 @@ export function App() {
 						${isScanning ? 'SCANNING...' : media ? `${totalTracks} TRACKS // ${baseName(mediaRoot || '')}` : 'NO SOURCE'}
 					</span>
 				</div>
-				<div class="playlist_tree">
+				<div class="playlist_tree" ref=${playlistTreeRef}>
 					${scanError
 						? html`<div class="tree_empty tree_error">⚠ ${scanError}</div>`
 						: !media
